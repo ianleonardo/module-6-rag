@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAS E-Payments User Protection Guidelines Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="bg-glow"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="8" fill="url(#logo-grad)"/>
+                    <path d="M16 8L23.7942 21.5H8.20577L16 8Z" fill="white" opacity="0.9"/>
+                    <circle cx="16" cy="18" r="3" fill="#0f172a"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#06b6d4"/>
+                            <stop offset="1" stop-color="#4f46e5"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="header-title-group">
+                    <h1>MAS E-Payments User Protection Guidelines Hub</h1>
+                    <p>Advanced RAG Assistant (Query Rewriting, Reranking & Web Tracing)</p>
+                </div>
+            </div>
+            
+            <div class="header-status" id="db-status-badge">
+                <span class="status-dot status-loading"></span>
+                <span class="status-text">Checking Status...</span>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="app-main">
+            <!-- Setup Screen (Visible only if DB is not ingested) -->
+            <div class="setup-container card hidden" id="setup-view">
+                <div class="setup-illustration">
+                    <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="40" cy="40" r="38" stroke="url(#setup-grad)" stroke-width="2" stroke-dasharray="6 4"/>
+                        <path d="M40 25V42M40 50H40.01" stroke="#06b6d4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="setup-grad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#06b6d4"/>
+                                <stop offset="1" stop-color="#3b82f6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h2>Initialize Knowledge Base</h2>
+                <p>The local vector store is empty for the selected Embedding model. We need to ingest the document guides into ChromaDB before querying.</p>
+                
+                <div id="api-key-warning" class="warning-box hidden">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                        <line x1="12" y1="9" x2="12" y2="13"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                    <span><strong>GEMINI_API_KEY Missing!</strong> Please add it to your environment variables or <code>.env</code> file.</span>
+                </div>
+
+                <button class="btn btn-primary" id="btn-ingest">
+                    <span>Build Database</span>
+                    <div class="spinner hidden" id="ingest-spinner"></div>
+                </button>
+                <div class="progress-message" id="ingest-progress-msg"></div>
+            </div>
+
+            <!-- Chat & Trace Tabbed View -->
+            <div class="chat-container card" id="chat-view">
+                <!-- Tab Headers -->
+                <div class="tab-header">
+                    <button class="tab-btn active" id="tab-chat">Conversation</button>
+                    <button class="tab-btn" id="tab-trace">Execution Trace</button>
+                    <button class="tab-btn" id="tab-evaluate">System Evaluation</button>
+                </div>
+
+                <!-- Chat Content -->
+                <div class="tab-content" id="content-chat">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message system-message">
+                            <div class="message-bubble">
+                                <p>Welcome! Ask me any question about the **MAS E-Payments User Protection Guidelines**. Check the **Execution Trace** tab to inspect the RAG reasoning pipeline (Query Rewriting, Reranking & Web Grounding).</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Typing Indicator -->
+                    <div class="typing-indicator hidden" id="typing-indicator">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
+
+                    <!-- Input form -->
+                    <form class="chat-input-area" id="chat-form">
+                        <input type="text" id="user-input" placeholder="Ask a question about E-Payments Guidelines..." autocomplete="off" required>
+                        <button type="submit" class="btn btn-send" id="btn-send">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"/>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Trace Timeline Content -->
+                <div class="tab-content hidden" id="content-trace">
+                    <div class="trace-timeline" id="trace-timeline">
+                        <div class="empty-trace">
+                            No query run yet. Ask a question to view the step-by-step trace timeline (Reasoning, Actions, and Observations).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evaluation Content -->
+                <div class="tab-content hidden" id="content-evaluate" style="padding: 20px; overflow-y: auto;">
+                    <!-- Empty State -->
+                    <div id="eval-empty-state" style="padding: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; margin: auto;">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted); margin-bottom: 16px;">
+                            <circle cx="12" cy="12" r="10"/>
+                            <line x1="12" y1="16" x2="12" y2="12"/>
+                            <line x1="12" y1="8" x2="12.01" y2="8"/>
+                        </svg>
+                        <h3 style="font-size: 1.1rem; margin-bottom: 8px; color: white;">Pipeline Evaluation Suite</h3>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); max-width: 420px; line-height: 1.5; margin-bottom: 20px;">Run a benchmark of the RAG pipeline using Ragas against the 10-question golden dataset. This evaluates retriever precision, recall, generator faithfulness, and answer relevance.</p>
+                        <button class="btn btn-primary btn-run-eval">
+                            <span>Run Pipeline Evaluation</span>
+                        </button>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div id="eval-progress-container" class="hidden" style="margin: auto; max-width: 400px; text-align: center; padding: 40px 0;">
+                        <p id="eval-progress-status" style="margin-bottom: 12px; font-family: var(--font-mono); font-size: 0.9rem; color: var(--primary); font-weight: 500;">Preparing evaluation...</p>
+                        <div class="progress-bar-bg" style="width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; position: relative;">
+                            <div id="eval-progress-bar" style="width: 0%; height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s ease;"></div>
+                        </div>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 12px;">This runs the RAG pipeline and evaluates queries using Ragas with Gemini judge. It may take 30-60 seconds.</p>
+                    </div>
+
+                    <!-- Results Dashboard -->
+                    <div id="eval-results-container" class="hidden" style="display: flex; flex-direction: column; gap: 20px; height: 100%;">
+                        <!-- Scorecard Grid -->
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                            <div class="eval-card">
+                                <span class="eval-metric-name">Faithfulness</span>
+                                <div id="score-faithfulness" class="eval-score">-</div>
+                                <p class="eval-metric-desc">Grounded in context</p>
+                            </div>
+                            <div class="eval-card">
+                                <span class="eval-metric-name">Answer Relevancy</span>
+                                <div id="score-relevancy" class="eval-score">-</div>
+                                <p class="eval-metric-desc">Addresses question</p>
+                            </div>
+                            <div class="eval-card">
+                                <span class="eval-metric-name">Context Precision</span>
+                                <div id="score-precision" class="eval-score">-</div>
+                                <p class="eval-metric-desc">Relevance of retrieved chunks</p>
+                            </div>
+                            <div class="eval-card">
+                                <span class="eval-metric-name">Context Recall</span>
+                                <div id="score-recall" class="eval-score">-</div>
+                                <p class="eval-metric-desc">Aligns with ground truth</p>
+                            </div>
+                        </div>
+
+                        <!-- Weakness Analysis Card -->
+                        <div id="eval-weakness-card" class="eval-weakness-box" style="display: flex; flex-direction: column; align-items: flex-start; gap: 8px;">
+                            <h4 style="font-size: 0.9rem; font-weight: 700; color: #f59e0b; display: flex; align-items: center; gap: 8px; margin: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+                                    <line x1="12" y1="9" x2="12" y2="13"/>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                </svg>
+                                <span>Weakness Analysis & Next Recommended Investment</span>
+                            </h4>
+                            <p id="eval-weakness-text" style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); margin: 0;"></p>
+                        </div>
+
+                        <!-- Table -->
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h4 style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; font-weight: 600; margin: 0;">Detailed Question Breakdown</h4>
+                                <button class="btn btn-secondary btn-run-eval" style="padding: 6px 12px; font-size: 0.75rem;">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                    </svg>
+                                    Re-run Evaluation
+                                </button>
+                            </div>
+                            <div style="overflow-x: auto; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: rgba(0,0,0,0.15);">
+                                <table id="eval-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.75rem; color: var(--text-secondary);">
+                                    <thead>
+                                        <tr style="background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-color); color: var(--text-primary); font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.03em;">
+                                            <th style="padding: 8px 12px; width: 30px;">ID</th>
+                                            <th style="padding: 8px 12px;">Question</th>
+                                            <th style="padding: 8px 12px; width: 65px; text-align: center;">Faith.</th>
+                                            <th style="padding: 8px 12px; width: 65px; text-align: center;">Relev.</th>
+                                            <th style="padding: 8px 12px; width: 65px; text-align: center;">Prec.</th>
+                                            <th style="padding: 8px 12px; width: 65px; text-align: center;">Recall</th>
+                                            <th style="padding: 8px 12px; width: 80px; text-align: center;">Details</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="eval-table-body">
+                                        <!-- Inserted dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar / Details Panel -->
+            <aside class="details-panel card">
+                <h3>RAG Inspection</h3>
+                
+                <!-- Document Ingested List -->
+                <div class="panel-section">
+                    <h4>Ingested Guides</h4>
+                    <div class="doc-list" id="doc-list">
+                        <div class="doc-item">
+                            <span class="doc-status-dot status-loading"></span>
+                            <span class="doc-name">Loading Guides...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Config Options -->
+                <div class="panel-section">
+                    <h4>Active Model Settings</h4>
+                    <div class="settings-list">
+                        <div class="setting-item flex-column">
+                            <span class="label">Embedding Model</span>
+                            <select id="select-embedding" class="select-control"></select>
+                        </div>
+                        <div class="setting-item flex-column">
+                            <span class="label">Generation Model</span>
+                            <select id="select-generation" class="select-control"></select>
+                        </div>
+                        <div class="setting-item flex-column">
+                            <div class="label-row">
+                                <span class="label">Distance Cutoff</span>
+                                <span class="value" id="val-threshold">-</span>
+                            </div>
+                            <input type="range" id="input-threshold" class="slider-control" min="0.1" max="1.5" step="0.05" value="0.75">
+                        </div>
+                    </div>
+                    
+                    <div id="cohere-key-warning" class="warning-box warning-small hidden">
+                        <span><strong>COHERE_API_KEY Missing!</strong> Reranking will be disabled.</span>
+                    </div>
+                </div>
+                
+                <!-- Sources List -->
+                <div class="panel-section flex-grow">
+                    <h4>Source Context (Current Query)</h4>
+                    <div class="sources-list" id="sources-list">
+                        <div class="empty-sources">
+                            No query run yet. Ask a question to inspect retrieved text segments from local PDFs or Web groundings.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel-footer" style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" id="btn-clear-chat" style="flex: 1;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <line x1="10" y1="11" x2="10" y2="17"/>
+                            <line x1="14" y1="11" x2="14" y2="17"/>
+                        </svg>
+                        <span>Clear Chat</span>
+                    </button>
+                    <button class="btn btn-secondary" id="btn-reingest" style="flex: 1;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                        </svg>
+                        <span>Re-index</span>
+                    </button>
+                </div>
+            </aside>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

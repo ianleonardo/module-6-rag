@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "question": "What is the primary objective of the E-Payments User Protection Guidelines?",
+    "ground_truth": "The primary objective is to establish a common baseline protection offered by financial institutions on a business-as-usual basis to individuals or sole proprietors from losses arising from unauthorized transactions or erroneous transactions from their protected accounts."
+  },
+  {
+    "id": 2,
+    "question": "What is the definition of a protected account under the Guidelines?",
+    "ground_truth": "A protected account is any payment account that is held in the name of one or more individuals or sole proprietors, is capable of having a balance of more than S$1,000 (or equivalent) at any one time, or is a credit facility, is capable of electronic payment transactions, and if issued by a relevant payment service provider, stores specified e-money."
+  },
+  {
+    "id": 3,
+    "question": "Under what circumstances are credit, charge, and debit cards exempt from the liability apportionment rules in Section 5?",
+    "ground_truth": "Credit cards, charge cards, and debit cards issued in Singapore benefit from liability apportionment in the ABS Code of Practice for Banks – Credit Cards, and existing fraud prevention measures. As such, the liability apportionment set out in Section 5 of these Guidelines does not apply to them."
+  },
+  {
+    "id": 4,
+    "question": "What are the four types of high-risk activities defined in the Guidelines?",
+    "ground_truth": "High-risk activities include: (a) adding payees to the account holder's payment profile; (b) increasing transaction limits for outgoing payment transactions; (c) disabling transaction notifications sent upon payment completion; and (d) changing the account holder's contact information (mobile number, email, or mailing address)."
+  },
+  {
+    "id": 5,
+    "question": "What is the minimum cooling-off period required when a digital security token is activated?",
+    "ground_truth": "A responsible financial institution (FI) must impose a cooling-off period of at least 12 hours during which high-risk activities cannot be performed."
+  },
+  {
+    "id": 6,
+    "question": "What specific details and reminders must be included in a real-time notification alert when a digital security token is activated?",
+    "ground_truth": "The notification alert must contain details relevant to the digital security token provisioning and activation, and a reminder for the account holder to contact the responsible FI if the token provisioning and activation was not performed by them."
+  },
+  {
+    "id": 7,
+    "question": "Within how many calendar days must an account holder report an unauthorized transaction after receiving the notification alert?",
+    "ground_truth": "An account holder should report any unauthorized activity to the responsible FI as soon as practicable, and no later than 30 calendar days after receipt of any notification alert for the unauthorized activity."
+  },
+  {
+    "id": 8,
+    "question": "What is the deadline for an account holder to furnish a police report to the responsible FI if requested?",
+    "ground_truth": "The account holder must furnish the police report to the responsible FI within 3 calendar days of the FI's request to do so."
+  },
+  {
+    "id": 9,
+    "question": "What is the timeline for a responsible FI to complete a claims investigation for straightforward and complex cases?",
+    "ground_truth": "The responsible FI should complete its investigation within 21 business days for straightforward cases, or 45 business days for complex cases (such as where a party to the transaction is resident overseas or there is insufficient information)."
+  },
+  {
+    "id": 10,
+    "question": "What are the specific duties of a wrong recipient's financial institution (FI) within two business days of receiving information about an erroneous transaction?",
+    "ground_truth": "Within two business days, the recipient's FI must: (i) inform the recipient of the erroneous transaction details; (ii) ask the recipient for instructions on whether to return the sum sent in error; and (iii) inform the recipient that retaining or using funds transferred in error under notice is a Penal Code offence."
+  }
+]
